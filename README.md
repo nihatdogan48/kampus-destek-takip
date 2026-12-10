@@ -9,7 +9,7 @@
 ## İş Takip Panosu (Board)
 
 Görev planlaması ve ilerleme takibi GitHub Projects panosunda yürütülmektedir:
-- **Pano bağlantısı:** [Kampüs Destek Takip Panosu](https://github.com/nihatdogan48/kampus-destek-takip/projects)
+- **Pano bağlantısı:** [Kampüs Destek Takip Panosu (GitHub Projects)](https://github.com/users/nihatdogan48/projects/1)
 - **Sütunlar:** `Yapılacak` · `Devam Ediyor` · `Tamamlandı`
 - **Tamamlanan Görevler:**
   - [#1 — Yeni arıza talebi oluşturma ve listeleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/1) (PR [#6](https://github.com/nihatdogan48/kampus-destek-takip/pull/6))
