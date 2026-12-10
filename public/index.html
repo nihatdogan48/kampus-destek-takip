@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kampüs Destek Takip</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="ust-bar">
+    <div class="kapsayici">
+      <h1>Kampüs Destek Takip</h1>
+      <p>Sınıf ve laboratuvar teknik arıza bildirim ve takip sistemi</p>
+    </div>
+  </header>
+
+  <main class="kapsayici duzen">
+    <section class="kart form-karti" aria-labelledby="form-baslik">
+      <h2 id="form-baslik">Yeni Arıza Talebi</h2>
+      <form id="talep-formu">
+        <label>
+          Başlık *
+          <input name="baslik" type="text" required minlength="3" placeholder="Örn: Projeksiyon açılmıyor" />
+        </label>
+        <div class="iki-sutun">
+          <label>
+            Bina *
+            <input name="bina" type="text" required placeholder="Örn: Mühendislik A Blok" />
+          </label>
+          <label>
+            Oda / Derslik *
+            <input name="oda" type="text" required placeholder="Örn: D-204" />
+          </label>
+        </div>
+        <label>
+          Öncelik
+          <select name="oncelik">
+            <option value="dusuk">Düşük</option>
+            <option value="orta" selected>Orta</option>
+            <option value="yuksek">Yüksek</option>
+          </select>
+        </label>
+        <label>
+          Açıklama
+          <textarea name="aciklama" rows="3" placeholder="Sorunun kısa ayrıntısını yazın..."></textarea>
+        </label>
+        <p id="form-mesaj" class="mesaj" role="status" aria-live="polite"></p>
+        <button type="submit" class="birincil-btn">Talebi Gönder</button>
+      </form>
+    </section>
+
+    <section class="kart liste-karti" aria-labelledby="liste-baslik">
+      <div class="liste-ust">
+        <h2 id="liste-baslik">Arıza Talepleri</h2>
+        <span id="toplam-rozet" class="sayac">0 talep</span>
+      </div>
+      <div id="talep-listesi" class="talep-listesi"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
