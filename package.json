@@ -1,0 +1,13 @@
+{
+  "name": "kampus-destek-takip",
+  "version": "1.0.0",
+  "description": "Kampüs sınıf ve laboratuvarlarındaki teknik arızaları bildirme, takip etme ve çözme uygulaması",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
