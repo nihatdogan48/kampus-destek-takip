@@ -1,0 +1,85 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { TalepDeposu } from "./depo.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.resolve(__dirname, "../public");
+const VARSAYILAN_VERI = path.resolve(__dirname, "../data/talepler.json");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+};
+
+function jsonYanit(res, status, veri) {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(veri));
+}
+
+async function govdeOku(req) {
+  const parcalar = [];
+  for await (const parca of req) parcalar.push(parca);
+  const metin = Buffer.concat(parcalar).toString("utf8").trim();
+  if (!metin) return {};
+  try {
+    return JSON.parse(metin);
+  } catch {
+    const hata = new Error("Geçersiz JSON gövdesi.");
+    hata.status = 400;
+    throw hata;
+  }
+}
+
+export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = true } = {}) {
+  const depo = new TalepDeposu(veriDosyasi, { ornekleriYukle });
+
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    const { pathname } = url;
+
+    try {
+      if (pathname === "/api/saglik" && req.method === "GET") {
+        return jsonYanit(res, 200, { durum: "ok" });
+      }
+
+      if (pathname === "/api/talepler" && req.method === "GET") {
+        return jsonYanit(res, 200, { talepler: depo.listele() });
+      }
+
+      if (pathname === "/api/talepler" && req.method === "POST") {
+        const govde = await govdeOku(req);
+        const olusturulan = depo.ekle(govde);
+        return jsonYanit(res, 201, olusturulan);
+      }
+
+      if (req.method === "GET" && !pathname.startsWith("/api/")) {
+        const goreli = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+        const hedef = path.resolve(PUBLIC_DIR, goreli);
+        if (hedef.startsWith(PUBLIC_DIR) && fs.existsSync(hedef) && fs.statSync(hedef).isFile()) {
+          const ext = path.extname(hedef);
+          res.writeHead(200, { "Content-Type": MIME[ext] ?? "application/octet-stream" });
+          fs.createReadStream(hedef).pipe(res);
+          return;
+        }
+      }
+
+      return jsonYanit(res, 404, { hata: "İstenen kaynak bulunamadı." });
+    } catch (hata) {
+      const durum = typeof hata?.status === "number" ? hata.status : 500;
+      return jsonYanit(res, durum, { hata: hata?.message ?? "Beklenmeyen sunucu hatası." });
+    }
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT ?? 3000);
+  const sunucu = sunucuOlustur();
+  sunucu.listen(port, () => {
+    console.log(`Kampüs Destek Takip çalışıyor: http://localhost:${port}`);
+  });
+}
