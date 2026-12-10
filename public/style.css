@@ -103,3 +103,46 @@ input, select, textarea {
 .talep-meta { margin: 6px 0; font-size: 12px; color: var(--ikincil); }
 .talep-aciklama { margin: 6px 0 0; font-size: 13px; }
 .bos { color: var(--ikincil); text-align: center; padding: 24px 0; }
+
+.filtre-cubugu {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+@media (max-width: 640px) {
+  .filtre-cubugu { grid-template-columns: 1fr 1fr; }
+}
+.ikincil-btn {
+  background: #f1f5f9;
+  color: var(--metin);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ikincil-btn:hover { background: #e2e8f0; }
+
+.talep-islem {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--kenar);
+}
+@media (max-width: 640px) {
+  .talep-islem { grid-template-columns: 1fr; }
+}
+.cozum-notu {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #f0fdf4;
+  border-left: 3px solid #16a34a;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #166534;
+}

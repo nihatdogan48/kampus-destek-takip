@@ -87,3 +87,74 @@ describe("Görev #1: Yeni arıza talebi oluşturma ve listeleme", () => {
     }
   });
 });
+
+describe("Görev #2: Talep durumu güncelleme, çözüm notu ve filtreleme", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("PATCH /api/talepler/:id durumu ve çözüm notunu günceller; geçersiz durum 400, olmayan kayıt 404 döner", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      const rOk = await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "cozuldu", cozumNotu: "HDMI kablosu yenilendi." }),
+      });
+      assert.equal(rOk.status, 200);
+      const guncel = await rOk.json();
+      assert.equal(guncel.durum, "cozuldu");
+      assert.equal(guncel.cozumNotu, "HDMI kablosu yenilendi.");
+
+      const rBad = await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "gecersiz" }),
+      });
+      assert.equal(rBad.status, 400);
+
+      const rNotFound = await fetch(`${taban}/api/talepler/999`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "cozuldu" }),
+      });
+      assert.equal(rNotFound.status, 404);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+
+  it("GET /api/talepler durum, öncelik ve bina sorgularıyla listeyi filtreler", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      const r1 = await (await fetch(`${taban}/api/talepler?durum=inceleniyor`)).json();
+      assert.equal(r1.talepler.length, 1);
+      assert.equal(r1.talepler[0].id, 2);
+
+      const r2 = await (await fetch(`${taban}/api/talepler?oncelik=yuksek&bina=mühendislik`)).json();
+      assert.equal(r2.talepler.length, 1);
+      assert.equal(r2.talepler[0].id, 1);
+
+      const r3 = await (await fetch(`${taban}/api/talepler?durum=cozuldu`)).json();
+      assert.equal(r3.talepler.length, 0);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});

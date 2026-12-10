@@ -55,8 +55,15 @@ export class TalepDeposu {
     fs.writeFileSync(this.dosyaYolu, JSON.stringify(kayitlar, null, 2), "utf8");
   }
 
-  listele() {
-    return this.#oku().sort((a, b) => b.id - a.id);
+  listele({ durum, oncelik, bina } = {}) {
+    let kayitlar = this.#oku();
+    if (durum) kayitlar = kayitlar.filter((k) => k.durum === durum);
+    if (oncelik) kayitlar = kayitlar.filter((k) => k.oncelik === oncelik);
+    if (bina) {
+      const aranan = bina.trim().toLocaleLowerCase("tr-TR");
+      kayitlar = kayitlar.filter((k) => k.bina.toLocaleLowerCase("tr-TR").includes(aranan));
+    }
+    return kayitlar.sort((a, b) => b.id - a.id);
   }
 
   ekle(girdi) {
@@ -97,5 +104,33 @@ export class TalepDeposu {
     kayitlar.push(yeni);
     this.#yaz(kayitlar);
     return yeni;
+  }
+
+  guncelle(id, girdi) {
+    const kayitlar = this.#oku();
+    const hedef = kayitlar.find((k) => k.id === id);
+    if (!hedef) {
+      const hata = new Error(`${id} numaralı talep bulunamadı.`);
+      hata.status = 404;
+      throw hata;
+    }
+
+    if (girdi?.durum !== undefined) {
+      const yeniDurum = String(girdi.durum).trim().toLowerCase();
+      if (!GECERLI_DURUMLAR.includes(yeniDurum)) {
+        const hata = new Error(`Geçersiz durum. Kullanılabilir değerler: ${GECERLI_DURUMLAR.join(", ")}.`);
+        hata.status = 400;
+        throw hata;
+      }
+      hedef.durum = yeniDurum;
+    }
+
+    if (girdi?.cozumNotu !== undefined) {
+      hedef.cozumNotu = String(girdi.cozumNotu).trim();
+    }
+
+    hedef.guncellemeTarihi = new Date().toISOString();
+    this.#yaz(kayitlar);
+    return hedef;
   }
 }
