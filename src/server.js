@@ -48,13 +48,26 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
       }
 
       if (pathname === "/api/talepler" && req.method === "GET") {
-        return jsonYanit(res, 200, { talepler: depo.listele() });
+        const talepler = depo.listele({
+          durum: url.searchParams.get("durum") || undefined,
+          oncelik: url.searchParams.get("oncelik") || undefined,
+          bina: url.searchParams.get("bina") || undefined,
+        });
+        return jsonYanit(res, 200, { talepler });
       }
 
       if (pathname === "/api/talepler" && req.method === "POST") {
         const govde = await govdeOku(req);
         const olusturulan = depo.ekle(govde);
         return jsonYanit(res, 201, olusturulan);
+      }
+
+      const tekilEslesme = pathname.match(/^\/api\/talepler\/(\d+)$/);
+      if (tekilEslesme && req.method === "PATCH") {
+        const id = Number(tekilEslesme[1]);
+        const govde = await govdeOku(req);
+        const guncel = depo.guncelle(id, govde);
+        return jsonYanit(res, 200, guncel);
       }
 
       if (req.method === "GET" && !pathname.startsWith("/api/")) {

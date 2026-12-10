@@ -5,6 +5,10 @@ const form = document.getElementById("talep-formu");
 const mesajEl = document.getElementById("form-mesaj");
 const listeEl = document.getElementById("talep-listesi");
 const toplamEl = document.getElementById("toplam-rozet");
+const filtreDurum = document.getElementById("filtre-durum");
+const filtreOncelik = document.getElementById("filtre-oncelik");
+const filtreBina = document.getElementById("filtre-bina");
+const filtreTemizle = document.getElementById("filtre-temizle");
 
 function guvenli(metin) {
   return String(metin ?? "")
@@ -19,20 +23,26 @@ function tarihBicimle(iso) {
 }
 
 async function talepleriYukle() {
-  const yanit = await fetch("/api/talepler");
+  const params = new URLSearchParams();
+  if (filtreDurum.value) params.set("durum", filtreDurum.value);
+  if (filtreOncelik.value) params.set("oncelik", filtreOncelik.value);
+  if (filtreBina.value.trim()) params.set("bina", filtreBina.value.trim());
+
+  const sorgu = params.toString();
+  const yanit = await fetch(sorgu ? `/api/talepler?${sorgu}` : "/api/talepler");
   const veri = await yanit.json();
   const talepler = veri.talepler ?? [];
   toplamEl.textContent = `${talepler.length} talep`;
 
   if (talepler.length === 0) {
-    listeEl.innerHTML = '<p class="bos">Henüz kayıtlı arıza talebi yok.</p>';
+    listeEl.innerHTML = '<p class="bos">Seçilen kriterlere uyan arıza talebi bulunamadı.</p>';
     return;
   }
 
   listeEl.innerHTML = talepler
     .map(
       (t) => `
-      <article class="talep-oge">
+      <article class="talep-oge" data-id="${t.id}">
         <div class="talep-baslik-satiri">
           <h3>#${t.id} · ${guvenli(t.baslik)}</h3>
           <div class="rozetler">
@@ -42,10 +52,38 @@ async function talepleriYukle() {
         </div>
         <p class="talep-meta">${guvenli(t.bina)} · ${guvenli(t.oda)} · ${tarihBicimle(t.olusturmaTarihi)}</p>
         ${t.aciklama ? `<p class="talep-aciklama">${guvenli(t.aciklama)}</p>` : ""}
+        ${t.cozumNotu ? `<p class="cozum-notu"><strong>Çözüm notu:</strong> ${guvenli(t.cozumNotu)}</p>` : ""}
+        <div class="talep-islem">
+          <select class="durum-sec" aria-label="Talep #${t.id} durumu">
+            <option value="acik" ${t.durum === "acik" ? "selected" : ""}>Açık</option>
+            <option value="inceleniyor" ${t.durum === "inceleniyor" ? "selected" : ""}>İnceleniyor</option>
+            <option value="cozuldu" ${t.durum === "cozuldu" ? "selected" : ""}>Çözüldü</option>
+          </select>
+          <input class="not-girdi" type="text" value="${guvenli(t.cozumNotu)}" placeholder="Çözüm / inceleme notu ekle..." />
+          <button type="button" class="ikincil-btn guncelle-btn">Güncelle</button>
+        </div>
       </article>`,
     )
     .join("");
 }
+
+listeEl.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".guncelle-btn");
+  if (!btn) return;
+  const kart = btn.closest(".talep-oge");
+  const id = kart.dataset.id;
+  const durum = kart.querySelector(".durum-sec").value;
+  const cozumNotu = kart.querySelector(".not-girdi").value;
+
+  const yanit = await fetch(`/api/talepler/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ durum, cozumNotu }),
+  });
+  if (yanit.ok) {
+    await talepleriYukle();
+  }
+});
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -75,6 +113,16 @@ form.addEventListener("submit", async (e) => {
   mesajEl.textContent = `#${veri.id} numaralı arıza talebi kaydedildi.`;
   mesajEl.classList.add("basari");
   await talepleriYukle();
+});
+
+filtreDurum.addEventListener("change", () => void talepleriYukle());
+filtreOncelik.addEventListener("change", () => void talepleriYukle());
+filtreBina.addEventListener("input", () => void talepleriYukle());
+filtreTemizle.addEventListener("click", () => {
+  filtreDurum.value = "";
+  filtreOncelik.value = "";
+  filtreBina.value = "";
+  void talepleriYukle();
 });
 
 void talepleriYukle();

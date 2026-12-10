@@ -54,6 +54,22 @@
         <h2 id="liste-baslik">Arıza Talepleri</h2>
         <span id="toplam-rozet" class="sayac">0 talep</span>
       </div>
+      <div class="filtre-cubugu" role="region" aria-label="Talep filtreleri">
+        <select id="filtre-durum" aria-label="Durum filtresi">
+          <option value="">Tüm durumlar</option>
+          <option value="acik">Açık</option>
+          <option value="inceleniyor">İnceleniyor</option>
+          <option value="cozuldu">Çözüldü</option>
+        </select>
+        <select id="filtre-oncelik" aria-label="Öncelik filtresi">
+          <option value="">Tüm öncelikler</option>
+          <option value="yuksek">Yüksek</option>
+          <option value="orta">Orta</option>
+          <option value="dusuk">Düşük</option>
+        </select>
+        <input id="filtre-bina" type="text" placeholder="Binaya göre süz..." aria-label="Bina filtresi" />
+        <button id="filtre-temizle" type="button" class="ikincil-btn">Temizle</button>
+      </div>
       <div id="talep-listesi" class="talep-listesi"></div>
     </section>
   </main>
