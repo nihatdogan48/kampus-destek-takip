@@ -1,0 +1,13 @@
+services:
+  kampus-destek:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    volumes:
+      - kampus_veri:/app/data
+    restart: unless-stopped
+
+volumes:
+  kampus_veri:
