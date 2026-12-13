@@ -237,3 +237,7 @@ input, select, textarea {
 .gecmis-listesi { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .gecmis-oge { border-left: 3px solid var(--birincil); padding: 6px 10px; background: var(--zemin); border-radius: 6px; font-size: 13px; }
 .gecmis-tarih { display: block; font-size: 11px; color: var(--ikincil); }
+.ek-izgara { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.ek-kart { display: flex; flex-direction: column; gap: 4px; width: 110px; font-size: 11px; color: var(--ikincil); text-decoration: none; }
+.ek-kart img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--kenar); }
+.ek-yukle-form { display: flex; gap: 8px; align-items: center; margin: 10px 0 14px; flex-wrap: wrap; }

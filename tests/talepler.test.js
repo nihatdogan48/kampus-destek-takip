@@ -401,3 +401,48 @@ describe("Görev #14: Teknisyen atama ve öncelik bazlı SLA gecikme uyarısı",
     }
   });
 });
+
+describe("Görev #15: Arıza taleplerine fotoğraf eki yükleme", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("POST /api/talepler/:id/ek PNG kaydeder, GET /api/ekler/... sunar ve geçersiz türü 400 ile reddeder", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+    const pngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+
+    try {
+      const rOk = await fetch(`${taban}/api/talepler/1/ek`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dosyaAdi: "ariza.png", icerikTipi: "image/png", veriBase64: pngBase64 }),
+      });
+      assert.equal(rOk.status, 201);
+      const ek = await rOk.json();
+      assert.equal(ek.dosyaAdi, "ariza.png");
+      assert.match(ek.url, /^\/api\/ekler\/talep-1-/);
+
+      const rGet = await fetch(`${taban}${ek.url}`);
+      assert.equal(rGet.status, 200);
+      assert.equal(rGet.headers.get("content-type"), "image/png");
+
+      const rBad = await fetch(`${taban}/api/talepler/1/ek`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dosyaAdi: "script.exe", icerikTipi: "application/octet-stream", veriBase64: pngBase64 }),
+      });
+      assert.equal(rBad.status, 400);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});
