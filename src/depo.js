@@ -16,6 +16,9 @@ const ORNEK_TALEPLER = [
     cozumNotu: "",
     olusturmaTarihi: "2026-12-09T09:15:00.000Z",
     guncellemeTarihi: "2026-12-09T09:15:00.000Z",
+    gecmis: [
+      { tarih: "2026-12-09T09:15:00.000Z", islem: "olusturuldu", aciklama: "Talep oluşturuldu (Açık)." },
+    ],
   },
   {
     id: 2,
@@ -28,6 +31,10 @@ const ORNEK_TALEPLER = [
     cozumNotu: "Switch portu kontrol ediliyor.",
     olusturmaTarihi: "2026-12-09T11:30:00.000Z",
     guncellemeTarihi: "2026-12-09T12:00:00.000Z",
+    gecmis: [
+      { tarih: "2026-12-09T11:30:00.000Z", islem: "olusturuldu", aciklama: "Talep oluşturuldu (Açık)." },
+      { tarih: "2026-12-09T12:00:00.000Z", islem: "guncellendi", aciklama: "Durum: Açık → İnceleniyor · Not: Switch portu kontrol ediliyor." },
+    ],
   },
 ];
 
@@ -109,10 +116,24 @@ export class TalepDeposu {
       cozumNotu: "",
       olusturmaTarihi: simdi,
       guncellemeTarihi: simdi,
+      gecmis: [
+        { tarih: simdi, islem: "olusturuldu", aciklama: "Talep oluşturuldu (Açık)." },
+      ],
     };
     kayitlar.push(yeni);
     this.#yaz(kayitlar);
     return yeni;
+  }
+
+  getir(id) {
+    const kayitlar = this.#oku();
+    const hedef = kayitlar.find((k) => k.id === id);
+    if (!hedef) {
+      const hata = new Error(`${id} numaralı talep bulunamadı.`);
+      hata.status = 404;
+      throw hata;
+    }
+    return { ...hedef, gecmis: Array.isArray(hedef.gecmis) ? hedef.gecmis : [] };
   }
 
   guncelle(id, girdi) {
@@ -124,6 +145,10 @@ export class TalepDeposu {
       throw hata;
     }
 
+    const eskiDurum = hedef.durum;
+    const eskiNot = hedef.cozumNotu ?? "";
+    const parcalar = [];
+
     if (girdi?.durum !== undefined) {
       const yeniDurum = String(girdi.durum).trim().toLowerCase();
       if (!GECERLI_DURUMLAR.includes(yeniDurum)) {
@@ -131,16 +156,40 @@ export class TalepDeposu {
         hata.status = 400;
         throw hata;
       }
+      if (yeniDurum !== eskiDurum) {
+        parcalar.push(`Durum: ${DURUM_CSV[eskiDurum] ?? eskiDurum} → ${DURUM_CSV[yeniDurum] ?? yeniDurum}`);
+      }
       hedef.durum = yeniDurum;
     }
 
     if (girdi?.cozumNotu !== undefined) {
-      hedef.cozumNotu = String(girdi.cozumNotu).trim();
+      const yeniNot = String(girdi.cozumNotu).trim();
+      if (yeniNot !== eskiNot && yeniNot) {
+        parcalar.push(`Not: ${yeniNot}`);
+      }
+      hedef.cozumNotu = yeniNot;
     }
 
-    hedef.guncellemeTarihi = new Date().toISOString();
+    const simdi = new Date().toISOString();
+    hedef.guncellemeTarihi = simdi;
+    if (!Array.isArray(hedef.gecmis)) hedef.gecmis = [];
+    if (parcalar.length > 0) {
+      hedef.gecmis.push({ tarih: simdi, islem: "guncellendi", aciklama: parcalar.join(" · ") });
+    }
     this.#yaz(kayitlar);
     return hedef;
+  }
+
+  sil(id) {
+    const kayitlar = this.#oku();
+    const indeks = kayitlar.findIndex((k) => k.id === id);
+    if (indeks === -1) {
+      const hata = new Error(`${id} numaralı talep bulunamadı.`);
+      hata.status = 404;
+      throw hata;
+    }
+    kayitlar.splice(indeks, 1);
+    this.#yaz(kayitlar);
   }
 
   ozet() {

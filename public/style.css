@@ -174,3 +174,34 @@ input, select, textarea {
   font-size: 12px;
   color: #166534;
 }
+
+.talep-alt-dugmeler { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+.tehlike-btn {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tehlike-btn:hover { background: #fee2e2; }
+
+.detay-modal {
+  border: 1px solid var(--kenar);
+  border-radius: 14px;
+  padding: 20px;
+  max-width: 560px;
+  width: calc(100% - 32px);
+  background: var(--yuzey);
+  color: var(--metin);
+  box-shadow: 0 20px 50px rgb(15 23 42 / 25%);
+}
+.detay-modal::backdrop { background: rgb(15 23 42 / 55%); }
+.detay-ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.detay-ust h2 { margin: 0; font-size: 18px; }
+.gecmis-listesi { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.gecmis-oge { border-left: 3px solid var(--birincil); padding: 6px 10px; background: var(--zemin); border-radius: 6px; font-size: 13px; }
+.gecmis-tarih { display: block; font-size: 11px; color: var(--ikincil); }

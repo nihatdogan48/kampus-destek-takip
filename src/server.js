@@ -83,11 +83,21 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
       }
 
       const tekilEslesme = pathname.match(/^\/api\/talepler\/(\d+)$/);
+      if (tekilEslesme && req.method === "GET") {
+        const id = Number(tekilEslesme[1]);
+        return jsonYanit(res, 200, depo.getir(id));
+      }
       if (tekilEslesme && req.method === "PATCH") {
         const id = Number(tekilEslesme[1]);
         const govde = await govdeOku(req);
         const guncel = depo.guncelle(id, govde);
         return jsonYanit(res, 200, guncel);
+      }
+      if (tekilEslesme && req.method === "DELETE") {
+        const id = Number(tekilEslesme[1]);
+        depo.sil(id);
+        res.writeHead(204);
+        return res.end();
       }
 
       if (req.method === "GET" && !pathname.startsWith("/api/")) {

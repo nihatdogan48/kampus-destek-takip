@@ -11,6 +11,10 @@ const filtreOncelik = document.getElementById("filtre-oncelik");
 const filtreBina = document.getElementById("filtre-bina");
 const filtreTemizle = document.getElementById("filtre-temizle");
 const csvIndir = document.getElementById("csv-indir");
+const detayModal = document.getElementById("detay-modal");
+const detayBaslik = document.getElementById("detay-baslik");
+const detayIcerik = document.getElementById("detay-icerik");
+const detayKapat = document.getElementById("detay-kapat");
 const ozetToplam = document.getElementById("ozet-toplam");
 const ozetAcik = document.getElementById("ozet-acik");
 const ozetInceleniyor = document.getElementById("ozet-inceleniyor");
@@ -80,28 +84,65 @@ async function talepleriYukle() {
           <input class="not-girdi" type="text" value="${guvenli(t.cozumNotu)}" placeholder="Çözüm / inceleme notu ekle..." />
           <button type="button" class="ikincil-btn guncelle-btn">Güncelle</button>
         </div>
+        <div class="talep-alt-dugmeler">
+          <button type="button" class="ikincil-btn detay-btn">Ayrıntı & Geçmiş</button>
+          <button type="button" class="tehlike-btn sil-btn">Sil</button>
+        </div>
       </article>`,
     )
     .join("");
 }
 
 listeEl.addEventListener("click", async (e) => {
-  const btn = e.target.closest(".guncelle-btn");
-  if (!btn) return;
-  const kart = btn.closest(".talep-oge");
+  const kart = e.target.closest(".talep-oge");
+  if (!kart) return;
   const id = kart.dataset.id;
-  const durum = kart.querySelector(".durum-sec").value;
-  const cozumNotu = kart.querySelector(".not-girdi").value;
 
-  const yanit = await fetch(`/api/talepler/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ durum, cozumNotu }),
-  });
-  if (yanit.ok) {
-    await Promise.all([talepleriYukle(), ozetiYukle()]);
+  if (e.target.closest(".guncelle-btn")) {
+    const durum = kart.querySelector(".durum-sec").value;
+    const cozumNotu = kart.querySelector(".not-girdi").value;
+    const yanit = await fetch(`/api/talepler/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ durum, cozumNotu }),
+    });
+    if (yanit.ok) {
+      await Promise.all([talepleriYukle(), ozetiYukle()]);
+    }
+    return;
+  }
+
+  if (e.target.closest(".detay-btn")) {
+    const yanit = await fetch(`/api/talepler/${id}`);
+    if (!yanit.ok) return;
+    const t = await yanit.json();
+    detayBaslik.textContent = `#${t.id} · ${t.baslik}`;
+    const gecmisHtml = (t.gecmis ?? [])
+      .map(
+        (g) => `<li class="gecmis-oge"><span class="gecmis-tarih">${tarihBicimle(g.tarih)}</span>${guvenli(g.aciklama)}</li>`,
+      )
+      .join("");
+    detayIcerik.innerHTML = `
+      <p class="talep-meta">${guvenli(t.bina)} · ${guvenli(t.oda)} · ${ONCELIK_ETIKET[t.oncelik] ?? guvenli(t.oncelik)} · ${DURUM_ETIKET[t.durum] ?? guvenli(t.durum)}</p>
+      ${t.aciklama ? `<p>${guvenli(t.aciklama)}</p>` : ""}
+      ${t.cozumNotu ? `<p class="cozum-notu"><strong>Çözüm notu:</strong> ${guvenli(t.cozumNotu)}</p>` : ""}
+      <h3>İşlem Geçmişi</h3>
+      <ul class="gecmis-listesi">${gecmisHtml || '<li class="gecmis-oge">Henüz işlem kaydı yok.</li>'}</ul>
+    `;
+    detayModal.showModal();
+    return;
+  }
+
+  if (e.target.closest(".sil-btn")) {
+    if (!window.confirm(`#${id} numaralı arıza talebini kalıcı olarak silmek istiyor musunuz?`)) return;
+    const yanit = await fetch(`/api/talepler/${id}`, { method: "DELETE" });
+    if (yanit.ok) {
+      await Promise.all([talepleriYukle(), ozetiYukle()]);
+    }
   }
 });
+
+detayKapat.addEventListener("click", () => detayModal.close());
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
