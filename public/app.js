@@ -10,6 +10,7 @@ const filtreDurum = document.getElementById("filtre-durum");
 const filtreOncelik = document.getElementById("filtre-oncelik");
 const filtreBina = document.getElementById("filtre-bina");
 const filtreTemizle = document.getElementById("filtre-temizle");
+const csvIndir = document.getElementById("csv-indir");
 const ozetToplam = document.getElementById("ozet-toplam");
 const ozetAcik = document.getElementById("ozet-acik");
 const ozetInceleniyor = document.getElementById("ozet-inceleniyor");
@@ -45,6 +46,7 @@ async function talepleriYukle() {
   if (filtreBina.value.trim()) params.set("bina", filtreBina.value.trim());
 
   const sorgu = params.toString();
+  csvIndir.href = sorgu ? `/api/talepler/disa-aktar.csv?${sorgu}` : "/api/talepler/disa-aktar.csv";
   const yanit = await fetch(sorgu ? `/api/talepler?${sorgu}` : "/api/talepler");
   const veri = await yanit.json();
   const talepler = veri.talepler ?? [];

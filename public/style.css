@@ -102,6 +102,8 @@ input, select, textarea {
 
 .liste-ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .liste-ust h2 { margin: 0; }
+.liste-ust-sag { display: flex; align-items: center; gap: 8px; }
+.csv-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sayac { background: #eff6ff; color: var(--birincil); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 
 .talep-listesi { display: flex; flex-direction: column; gap: 12px; }

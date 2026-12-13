@@ -240,3 +240,38 @@ describe("Görev #4: Arıza taleplerinde metin arama", () => {
     }
   });
 });
+
+describe("Görev #5: Filtrelenmiş arıza listesini CSV olarak dışa aktarma", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("GET /api/talepler/disa-aktar.csv aktif filtrelerle uyumlu UTF-8 BOM'lu CSV döner", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      const r = await fetch(`${taban}/api/talepler/disa-aktar.csv?durum=acik`);
+      assert.equal(r.status, 200);
+      assert.match(r.headers.get("content-type") ?? "", /text\/csv/i);
+      assert.match(r.headers.get("content-disposition") ?? "", /ariza-talepleri\.csv/);
+      const ham = Buffer.from(await r.arrayBuffer());
+      assert.deepEqual([...ham.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+      const metin = ham.subarray(3).toString("utf8");
+      const satirlar = metin.trim().split("\r\n");
+      assert.equal(satirlar.length, 2);
+      assert.match(satirlar[0], /^ID,Başlık,Bina,Oda,Öncelik,Durum/);
+      assert.match(satirlar[1], /Projeksiyon cihazı görüntü vermiyor/);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});

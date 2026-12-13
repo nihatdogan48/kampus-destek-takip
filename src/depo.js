@@ -158,3 +158,48 @@ export class TalepDeposu {
     };
   }
 }
+
+const DURUM_CSV = { acik: "Açık", inceleniyor: "İnceleniyor", cozuldu: "Çözüldü" };
+const ONCELIK_CSV = { yuksek: "Yüksek", orta: "Orta", dusuk: "Düşük" };
+
+function csvHucre(deger) {
+  let metin = String(deger ?? "");
+  if (/^[=+\-@]/.test(metin)) metin = `'${metin}`;
+  if (/[",\r\n]/.test(metin)) return `"${metin.replaceAll('"', '""')}"`;
+  return metin;
+}
+
+export function csvOlustur(talepler) {
+  const basliklar = [
+    "ID",
+    "Başlık",
+    "Bina",
+    "Oda",
+    "Öncelik",
+    "Durum",
+    "Açıklama",
+    "Çözüm Notu",
+    "Oluşturma Tarihi",
+    "Güncelleme Tarihi",
+  ];
+  const satirlar = [basliklar.map(csvHucre).join(",")];
+  for (const t of talepler) {
+    satirlar.push(
+      [
+        t.id,
+        t.baslik,
+        t.bina,
+        t.oda,
+        ONCELIK_CSV[t.oncelik] ?? t.oncelik,
+        DURUM_CSV[t.durum] ?? t.durum,
+        t.aciklama,
+        t.cozumNotu,
+        t.olusturmaTarihi,
+        t.guncellemeTarihi,
+      ]
+        .map(csvHucre)
+        .join(","),
+    );
+  }
+  return `\uFEFF${satirlar.join("\r\n")}\r\n`;
+}

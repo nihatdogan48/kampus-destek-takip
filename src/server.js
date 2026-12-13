@@ -3,7 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { TalepDeposu } from "./depo.js";
+import { csvOlustur, TalepDeposu } from "./depo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
@@ -49,6 +49,21 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
 
       if (pathname === "/api/ozet" && req.method === "GET") {
         return jsonYanit(res, 200, depo.ozet());
+      }
+
+      if (pathname === "/api/talepler/disa-aktar.csv" && req.method === "GET") {
+        const talepler = depo.listele({
+          durum: url.searchParams.get("durum") || undefined,
+          oncelik: url.searchParams.get("oncelik") || undefined,
+          bina: url.searchParams.get("bina") || undefined,
+          q: url.searchParams.get("q") || undefined,
+        });
+        const csv = csvOlustur(talepler);
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="ariza-talepleri.csv"',
+        });
+        return res.end(csv);
       }
 
       if (pathname === "/api/talepler" && req.method === "GET") {
