@@ -56,6 +56,7 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
           durum: url.searchParams.get("durum") || undefined,
           oncelik: url.searchParams.get("oncelik") || undefined,
           bina: url.searchParams.get("bina") || undefined,
+          q: url.searchParams.get("q") || undefined,
         });
         return jsonYanit(res, 200, { talepler });
       }

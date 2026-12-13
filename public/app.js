@@ -5,6 +5,7 @@ const form = document.getElementById("talep-formu");
 const mesajEl = document.getElementById("form-mesaj");
 const listeEl = document.getElementById("talep-listesi");
 const toplamEl = document.getElementById("toplam-rozet");
+const filtreQ = document.getElementById("filtre-q");
 const filtreDurum = document.getElementById("filtre-durum");
 const filtreOncelik = document.getElementById("filtre-oncelik");
 const filtreBina = document.getElementById("filtre-bina");
@@ -38,6 +39,7 @@ function tarihBicimle(iso) {
 
 async function talepleriYukle() {
   const params = new URLSearchParams();
+  if (filtreQ.value.trim()) params.set("q", filtreQ.value.trim());
   if (filtreDurum.value) params.set("durum", filtreDurum.value);
   if (filtreOncelik.value) params.set("oncelik", filtreOncelik.value);
   if (filtreBina.value.trim()) params.set("bina", filtreBina.value.trim());
@@ -129,10 +131,12 @@ form.addEventListener("submit", async (e) => {
   await Promise.all([talepleriYukle(), ozetiYukle()]);
 });
 
+filtreQ.addEventListener("input", () => void talepleriYukle());
 filtreDurum.addEventListener("change", () => void talepleriYukle());
 filtreOncelik.addEventListener("change", () => void talepleriYukle());
 filtreBina.addEventListener("input", () => void talepleriYukle());
 filtreTemizle.addEventListener("click", () => {
+  filtreQ.value = "";
   filtreDurum.value = "";
   filtreOncelik.value = "";
   filtreBina.value = "";

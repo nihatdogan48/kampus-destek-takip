@@ -202,3 +202,41 @@ describe("Görev #3: Özet istatistik kartları (Açık / İnceleniyor / Çözü
     }
   });
 });
+
+describe("Görev #4: Arıza taleplerinde metin arama", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("GET /api/talepler?q=... başlık, oda ve açıklamada büyük/küçük harf duyarsız arama yapar", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      const basliktan = await (await fetch(`${taban}/api/talepler?q=PROJEKSİYON`)).json();
+      assert.equal(basliktan.talepler.length, 1);
+      assert.equal(basliktan.talepler[0].id, 1);
+
+      const odadan = await (await fetch(`${taban}/api/talepler?q=lab-102`)).json();
+      assert.equal(odadan.talepler.length, 1);
+      assert.equal(odadan.talepler[0].id, 2);
+
+      const aciklamadan = await (await fetch(`${taban}/api/talepler?q=ethernet`)).json();
+      assert.equal(aciklamadan.talepler.length, 1);
+      assert.equal(aciklamadan.talepler[0].id, 2);
+
+      const eslesmeyen = await (await fetch(`${taban}/api/talepler?q=bulunmayan-metin`)).json();
+      assert.equal(eslesmeyen.talepler.length, 0);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});
