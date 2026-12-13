@@ -319,3 +319,38 @@ describe("Görev #11: Talep ayrıntısı, işlem geçmişi (audit trail) ve silm
     }
   });
 });
+
+describe("Görev #12: Sıralama (eski, yeni, öncelik)", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("GET /api/talepler?sirala=eski ve sirala=oncelik doğru sırayla döner", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      await fetch(`${taban}/api/talepler`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ baslik: "Priz gevşek", bina: "D Blok", oda: "D-101", oncelik: "dusuk" }),
+      });
+
+      const eski = await (await fetch(`${taban}/api/talepler?sirala=eski`)).json();
+      assert.deepEqual(eski.talepler.map((t) => t.id), [1, 2, 3]);
+
+      const oncelik = await (await fetch(`${taban}/api/talepler?sirala=oncelik`)).json();
+      assert.deepEqual(oncelik.talepler.map((t) => t.oncelik), ["yuksek", "orta", "dusuk"]);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});

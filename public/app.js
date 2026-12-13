@@ -9,7 +9,10 @@ const filtreQ = document.getElementById("filtre-q");
 const filtreDurum = document.getElementById("filtre-durum");
 const filtreOncelik = document.getElementById("filtre-oncelik");
 const filtreBina = document.getElementById("filtre-bina");
+const filtreSirala = document.getElementById("filtre-sirala");
 const filtreTemizle = document.getElementById("filtre-temizle");
+const temaDugme = document.getElementById("tema-dugme");
+const ozetKartlar = document.querySelectorAll(".ozet-kart");
 const csvIndir = document.getElementById("csv-indir");
 const detayModal = document.getElementById("detay-modal");
 const detayBaslik = document.getElementById("detay-baslik");
@@ -48,6 +51,11 @@ async function talepleriYukle() {
   if (filtreDurum.value) params.set("durum", filtreDurum.value);
   if (filtreOncelik.value) params.set("oncelik", filtreOncelik.value);
   if (filtreBina.value.trim()) params.set("bina", filtreBina.value.trim());
+  if (filtreSirala.value && filtreSirala.value !== "yeni") params.set("sirala", filtreSirala.value);
+
+  for (const k of ozetKartlar) {
+    k.classList.toggle("aktif", (k.dataset.durum ?? "") === filtreDurum.value);
+  }
 
   const sorgu = params.toString();
   csvIndir.href = sorgu ? `/api/talepler/disa-aktar.csv?${sorgu}` : "/api/talepler/disa-aktar.csv";
@@ -178,12 +186,29 @@ filtreQ.addEventListener("input", () => void talepleriYukle());
 filtreDurum.addEventListener("change", () => void talepleriYukle());
 filtreOncelik.addEventListener("change", () => void talepleriYukle());
 filtreBina.addEventListener("input", () => void talepleriYukle());
+filtreSirala.addEventListener("change", () => void talepleriYukle());
 filtreTemizle.addEventListener("click", () => {
   filtreQ.value = "";
   filtreDurum.value = "";
   filtreOncelik.value = "";
   filtreBina.value = "";
+  filtreSirala.value = "yeni";
   void Promise.all([talepleriYukle(), ozetiYukle()]);
 });
+
+for (const kart of ozetKartlar) {
+  kart.addEventListener("click", () => {
+    filtreDurum.value = kart.dataset.durum ?? "";
+    void talepleriYukle();
+  });
+}
+
+function temaUygula(koyu) {
+  document.documentElement.dataset.tema = koyu ? "koyu" : "acik";
+  temaDugme.textContent = koyu ? "Açık Tema" : "Koyu Tema";
+  localStorage.setItem("kampus-tema", koyu ? "koyu" : "acik");
+}
+temaUygula(localStorage.getItem("kampus-tema") === "koyu");
+temaDugme.addEventListener("click", () => temaUygula(document.documentElement.dataset.tema !== "koyu"));
 
 void Promise.all([talepleriYukle(), ozetiYukle()]);

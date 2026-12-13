@@ -57,6 +57,7 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
           oncelik: url.searchParams.get("oncelik") || undefined,
           bina: url.searchParams.get("bina") || undefined,
           q: url.searchParams.get("q") || undefined,
+          sirala: url.searchParams.get("sirala") || undefined,
         });
         const csv = csvOlustur(talepler);
         res.writeHead(200, {
@@ -72,6 +73,7 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
           oncelik: url.searchParams.get("oncelik") || undefined,
           bina: url.searchParams.get("bina") || undefined,
           q: url.searchParams.get("q") || undefined,
+          sirala: url.searchParams.get("sirala") || undefined,
         });
         return jsonYanit(res, 200, { talepler });
       }
