@@ -55,13 +55,22 @@ export class TalepDeposu {
     fs.writeFileSync(this.dosyaYolu, JSON.stringify(kayitlar, null, 2), "utf8");
   }
 
-  listele({ durum, oncelik, bina } = {}) {
+  listele({ durum, oncelik, bina, q } = {}) {
     let kayitlar = this.#oku();
     if (durum) kayitlar = kayitlar.filter((k) => k.durum === durum);
     if (oncelik) kayitlar = kayitlar.filter((k) => k.oncelik === oncelik);
     if (bina) {
       const aranan = bina.trim().toLocaleLowerCase("tr-TR");
       kayitlar = kayitlar.filter((k) => k.bina.toLocaleLowerCase("tr-TR").includes(aranan));
+    }
+    if (q) {
+      const aranan = q.trim().toLocaleLowerCase("tr-TR");
+      if (aranan) {
+        kayitlar = kayitlar.filter((k) =>
+          [k.baslik, k.oda, k.aciklama, k.bina]
+            .some((alan) => String(alan ?? "").toLocaleLowerCase("tr-TR").includes(aranan)),
+        );
+      }
     }
     return kayitlar.sort((a, b) => b.id - a.id);
   }
