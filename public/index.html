@@ -71,7 +71,10 @@
     <section class="kart liste-karti" aria-labelledby="liste-baslik">
       <div class="liste-ust">
         <h2 id="liste-baslik">Arıza Talepleri</h2>
-        <span id="toplam-rozet" class="sayac">0 talep</span>
+        <div class="liste-ust-sag">
+          <span id="toplam-rozet" class="sayac">0 talep</span>
+          <a id="csv-indir" class="ikincil-btn csv-btn" href="/api/talepler/disa-aktar.csv" download="ariza-talepleri.csv">CSV İndir</a>
+        </div>
       </div>
       <div class="filtre-cubugu" role="region" aria-label="Talep filtreleri">
         <input id="filtre-q" type="search" placeholder="Başlık, oda veya açıklamada ara..." aria-label="Metin arama" />
