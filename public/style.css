@@ -26,6 +26,32 @@ body {
 .ust-bar h1 { margin: 0; font-size: 22px; }
 .ust-bar p { margin: 4px 0 0; color: #cbd5e1; font-size: 14px; }
 
+.ozet-izgara {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+@media (max-width: 720px) {
+  .ozet-izgara { grid-template-columns: repeat(2, 1fr); }
+}
+.ozet-kart {
+  background: var(--yuzey);
+  border: 1px solid var(--kenar);
+  border-top: 4px solid var(--birincil);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ozet-acik { border-top-color: #dc2626; }
+.ozet-inceleniyor { border-top-color: #d97706; }
+.ozet-cozuldu { border-top-color: #16a34a; }
+.ozet-etiket { font-size: 12px; font-weight: 600; color: var(--ikincil); text-transform: uppercase; letter-spacing: 0.03em; }
+.ozet-sayi { font-size: 26px; line-height: 1.2; color: var(--metin); }
+
 .duzen {
   display: grid;
   grid-template-columns: 360px 1fr;

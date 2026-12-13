@@ -158,3 +158,47 @@ describe("Görev #2: Talep durumu güncelleme, çözüm notu ve filtreleme", () 
     }
   });
 });
+
+describe("Görev #3: Özet istatistik kartları (Açık / İnceleniyor / Çözüldü)", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("GET /api/ozet durum ve öncelik sayılarını döner; ekleme ve güncelleme sonrası anında güncellenir", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      const ilk = await (await fetch(`${taban}/api/ozet`)).json();
+      assert.equal(ilk.toplam, 2);
+      assert.deepEqual(ilk.durumlar, { acik: 1, inceleniyor: 1, cozuldu: 0 });
+      assert.deepEqual(ilk.oncelikler, { yuksek: 1, orta: 1, dusuk: 0 });
+
+      await fetch(`${taban}/api/talepler`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ baslik: "Klima soğutmuyor", bina: "C Blok", oda: "C-102", oncelik: "dusuk" }),
+      });
+      await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "cozuldu", cozumNotu: "Tamamlandı" }),
+      });
+
+      const sonra = await (await fetch(`${taban}/api/ozet`)).json();
+      assert.equal(sonra.toplam, 3);
+      assert.deepEqual(sonra.durumlar, { acik: 1, inceleniyor: 1, cozuldu: 1 });
+      assert.deepEqual(sonra.oncelikler, { yuksek: 1, orta: 1, dusuk: 1 });
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});

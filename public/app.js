@@ -9,6 +9,20 @@ const filtreDurum = document.getElementById("filtre-durum");
 const filtreOncelik = document.getElementById("filtre-oncelik");
 const filtreBina = document.getElementById("filtre-bina");
 const filtreTemizle = document.getElementById("filtre-temizle");
+const ozetToplam = document.getElementById("ozet-toplam");
+const ozetAcik = document.getElementById("ozet-acik");
+const ozetInceleniyor = document.getElementById("ozet-inceleniyor");
+const ozetCozuldu = document.getElementById("ozet-cozuldu");
+
+async function ozetiYukle() {
+  const yanit = await fetch("/api/ozet");
+  if (!yanit.ok) return;
+  const veri = await yanit.json();
+  ozetToplam.textContent = String(veri.toplam ?? 0);
+  ozetAcik.textContent = String(veri.durumlar?.acik ?? 0);
+  ozetInceleniyor.textContent = String(veri.durumlar?.inceleniyor ?? 0);
+  ozetCozuldu.textContent = String(veri.durumlar?.cozuldu ?? 0);
+}
 
 function guvenli(metin) {
   return String(metin ?? "")
@@ -81,7 +95,7 @@ listeEl.addEventListener("click", async (e) => {
     body: JSON.stringify({ durum, cozumNotu }),
   });
   if (yanit.ok) {
-    await talepleriYukle();
+    await Promise.all([talepleriYukle(), ozetiYukle()]);
   }
 });
 
@@ -112,7 +126,7 @@ form.addEventListener("submit", async (e) => {
   form.reset();
   mesajEl.textContent = `#${veri.id} numaralı arıza talebi kaydedildi.`;
   mesajEl.classList.add("basari");
-  await talepleriYukle();
+  await Promise.all([talepleriYukle(), ozetiYukle()]);
 });
 
 filtreDurum.addEventListener("change", () => void talepleriYukle());
@@ -122,7 +136,7 @@ filtreTemizle.addEventListener("click", () => {
   filtreDurum.value = "";
   filtreOncelik.value = "";
   filtreBina.value = "";
-  void talepleriYukle();
+  void Promise.all([talepleriYukle(), ozetiYukle()]);
 });
 
-void talepleriYukle();
+void Promise.all([talepleriYukle(), ozetiYukle()]);

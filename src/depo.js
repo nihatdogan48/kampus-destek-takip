@@ -133,4 +133,19 @@ export class TalepDeposu {
     this.#yaz(kayitlar);
     return hedef;
   }
+
+  ozet() {
+    const kayitlar = this.#oku();
+    const durumlar = { acik: 0, inceleniyor: 0, cozuldu: 0 };
+    const oncelikler = { yuksek: 0, orta: 0, dusuk: 0 };
+    for (const k of kayitlar) {
+      if (k.durum in durumlar) durumlar[k.durum] += 1;
+      if (k.oncelik in oncelikler) oncelikler[k.oncelik] += 1;
+    }
+    return {
+      toplam: kayitlar.length,
+      durumlar,
+      oncelikler,
+    };
+  }
 }

@@ -47,6 +47,10 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
         return jsonYanit(res, 200, { durum: "ok" });
       }
 
+      if (pathname === "/api/ozet" && req.method === "GET") {
+        return jsonYanit(res, 200, depo.ozet());
+      }
+
       if (pathname === "/api/talepler" && req.method === "GET") {
         const talepler = depo.listele({
           durum: url.searchParams.get("durum") || undefined,
