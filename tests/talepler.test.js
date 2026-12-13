@@ -275,3 +275,47 @@ describe("Görev #5: Filtrelenmiş arıza listesini CSV olarak dışa aktarma", 
     }
   });
 });
+
+describe("Görev #11: Talep ayrıntısı, işlem geçmişi (audit trail) ve silme", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("GET /api/talepler/:id geçmişi döner; PATCH geçmişe ekler; DELETE 204 ile siler", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "inceleniyor", cozumNotu: "Kablo test ediliyor" }),
+      });
+
+      const rDetay = await fetch(`${taban}/api/talepler/1`);
+      assert.equal(rDetay.status, 200);
+      const detay = await rDetay.json();
+      assert.equal(detay.gecmis.length, 2);
+      assert.match(detay.gecmis[1].aciklama, /İnceleniyor/);
+
+      const rSil = await fetch(`${taban}/api/talepler/1`, { method: "DELETE" });
+      assert.equal(rSil.status, 204);
+
+      const rYok = await fetch(`${taban}/api/talepler/1`);
+      assert.equal(rYok.status, 404);
+
+      const rSilYok = await fetch(`${taban}/api/talepler/999`, { method: "DELETE" });
+      assert.equal(rSilYok.status, 404);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});
