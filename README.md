@@ -11,10 +11,12 @@
 Görev planlaması ve ilerleme takibi GitHub Projects panosunda yürütülmektedir:
 - **Pano bağlantısı:** [Kampüs Destek Takip Panosu (GitHub Projects)](https://github.com/users/nihatdogan48/projects/1)
 - **Sütunlar:** `Yapılacak` · `Devam Ediyor` · `Tamamlandı`
-- **Tamamlanan Görevler:**
+- **Tamamlanan Görevler (`Tamamlandı`):**
   - [#1 — Yeni arıza talebi oluşturma ve listeleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/1) (PR [#6](https://github.com/nihatdogan48/kampus-destek-takip/pull/6))
   - [#2 — Talep durumu güncelleme, çözüm notu ve filtreleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/2) (PR [#7](https://github.com/nihatdogan48/kampus-destek-takip/pull/7))
-- **Planlanan Görevler (`Yapılacak`):** [#3](https://github.com/nihatdogan48/kampus-destek-takip/issues/3), [#4](https://github.com/nihatdogan48/kampus-destek-takip/issues/4), [#5](https://github.com/nihatdogan48/kampus-destek-takip/issues/5)
+  - [#3 — Özet istatistik kartları (Açık / İnceleniyor / Çözüldü)](https://github.com/nihatdogan48/kampus-destek-takip/issues/3) (PR [#8](https://github.com/nihatdogan48/kampus-destek-takip/pull/8))
+  - [#4 — Arıza taleplerinde metin arama](https://github.com/nihatdogan48/kampus-destek-takip/issues/4) (PR [#9](https://github.com/nihatdogan48/kampus-destek-takip/pull/9))
+  - [#5 — Filtrelenmiş arıza listesini CSV olarak dışa aktarma](https://github.com/nihatdogan48/kampus-destek-takip/issues/5) (PR [#10](https://github.com/nihatdogan48/kampus-destek-takip/pull/10))
 
 ## Projeyi Çalıştırma
 
@@ -34,7 +36,7 @@ Otomatik testleri çalıştırmak için:
 npm test
 ```
 
-## Geliştirilen İki Özelliği Nasıl Deneyebilirsiniz?
+## Geliştirilen Özellikleri Nasıl Deneyebilirsiniz?
 
 ### 1. Özellik — Yeni Arıza Talebi Oluşturma ve Listeleme ([#1](https://github.com/nihatdogan48/kampus-destek-takip/issues/1) · PR [#6](https://github.com/nihatdogan48/kampus-destek-takip/pull/6))
 1. Tarayıcıda `http://localhost:3000` adresini açın.
@@ -60,3 +62,18 @@ npm test
 
    curl "http://localhost:3000/api/talepler?durum=cozuldu&oncelik=yuksek"
    ```
+
+### 3. Özellik — Özet İstatistik Kartları ([#3](https://github.com/nihatdogan48/kampus-destek-takip/issues/3) · PR [#8](https://github.com/nihatdogan48/kampus-destek-takip/pull/8))
+1. Sayfanın üst bölümündeki **Toplam Talep**, **Açık**, **İnceleniyor** ve **Çözüldü** kartlarını inceleyin.
+2. Yeni bir arıza talebi eklediğinizde veya mevcut bir talebin durumunu güncellediğinizde kartlardaki sayaçların sayfa yenilenmeden anında güncellendiğini doğrulayın.
+3. *(API üzerinden)*: `curl http://localhost:3000/api/ozet`
+
+### 4. Özellik — Arıza Taleplerinde Metin Arama ([#4](https://github.com/nihatdogan48/kampus-destek-takip/issues/4) · PR [#9](https://github.com/nihatdogan48/kampus-destek-takip/pull/9))
+1. Filtre çubuğunun en solundaki **Başlık, oda veya açıklamada ara...** kutusuna bir anahtar kelime yazın (ör. `projeksiyon`, `LAB-102` veya `ethernet`).
+2. Listenin Türkçe büyük/küçük harf duyarsız olarak anında daraldığını, **Temizle** düğmesiyle sıfırlandığını doğrulayın.
+3. *(API üzerinden)*: `curl "http://localhost:3000/api/talepler?q=projeksiyon"`
+
+### 5. Özellik — Filtrelenmiş Arıza Listesini CSV Olarak Dışa Aktarma ([#5](https://github.com/nihatdogan48/kampus-destek-takip/issues/5) · PR [#10](https://github.com/nihatdogan48/kampus-destek-takip/pull/10))
+1. İsterseniz durum/öncelik/arama filtresi seçin ve liste başlığının sağındaki **CSV İndir** düğmesine tıklayın.
+2. İndirilen `ariza-talepleri.csv` dosyasının UTF-8 BOM ile Excel'de Türkçe karakter sorunu olmadan açıldığını ve aktif filtrelerle eşleşen kayıtları içerdiğini doğrulayın.
+3. *(API üzerinden)*: `curl "http://localhost:3000/api/talepler/disa-aktar.csv?durum=acik"`
