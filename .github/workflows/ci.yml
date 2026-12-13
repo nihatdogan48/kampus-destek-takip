@@ -7,11 +7,22 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-ve-derleme:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - run: npm test
+          node-version: "20"
+
+      - name: Sözdizimi denetimi
+        run: node --check src/depo.js && node --check src/server.js && node --check public/app.js
+
+      - name: Otomatik testleri çalıştır
+        run: npm test
+
+      - name: Docker imaj derleme doğrulaması
+        run: docker build -t kampus-destek-takip:ci .
