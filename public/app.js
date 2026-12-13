@@ -76,6 +76,8 @@ async function talepleriYukle() {
         <div class="talep-baslik-satiri">
           <h3>#${t.id} · ${guvenli(t.baslik)}</h3>
           <div class="rozetler">
+            ${t.slaGecikmeli ? '<span class="rozet rozet-sla" title="Yüksek öncelikli talep 24 saati aştı">SLA Uyarısı</span>' : ""}
+            ${t.atananTeknisyen ? `<span class="rozet rozet-teknisyen">${guvenli(t.atananTeknisyen)}</span>` : ""}
             <span class="rozet rozet-${guvenli(t.oncelik)}">${ONCELIK_ETIKET[t.oncelik] ?? guvenli(t.oncelik)}</span>
             <span class="rozet rozet-${guvenli(t.durum)}">${DURUM_ETIKET[t.durum] ?? guvenli(t.durum)}</span>
           </div>
@@ -89,6 +91,7 @@ async function talepleriYukle() {
             <option value="inceleniyor" ${t.durum === "inceleniyor" ? "selected" : ""}>İnceleniyor</option>
             <option value="cozuldu" ${t.durum === "cozuldu" ? "selected" : ""}>Çözüldü</option>
           </select>
+          <input class="teknisyen-girdi" type="text" value="${guvenli(t.atananTeknisyen)}" placeholder="Teknisyen ata..." aria-label="Talep #${t.id} teknisyeni" />
           <input class="not-girdi" type="text" value="${guvenli(t.cozumNotu)}" placeholder="Çözüm / inceleme notu ekle..." />
           <button type="button" class="ikincil-btn guncelle-btn">Güncelle</button>
         </div>
@@ -108,11 +111,12 @@ listeEl.addEventListener("click", async (e) => {
 
   if (e.target.closest(".guncelle-btn")) {
     const durum = kart.querySelector(".durum-sec").value;
+    const atananTeknisyen = kart.querySelector(".teknisyen-girdi").value;
     const cozumNotu = kart.querySelector(".not-girdi").value;
     const yanit = await fetch(`/api/talepler/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ durum, cozumNotu }),
+      body: JSON.stringify({ durum, atananTeknisyen, cozumNotu }),
     });
     if (yanit.ok) {
       await Promise.all([talepleriYukle(), ozetiYukle()]);

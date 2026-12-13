@@ -158,6 +158,8 @@ input, select, textarea {
 .rozet-yuksek { background: #ffe4e6; color: #be123c; }
 .rozet-orta { background: #e0e7ff; color: #3730a3; }
 .rozet-dusuk { background: #f1f5f9; color: #475569; }
+.rozet-sla { background: #dc2626; color: #ffffff; }
+.rozet-teknisyen { background: #e0f2fe; color: #0369a1; }
 .talep-meta { margin: 6px 0; font-size: 12px; color: var(--ikincil); }
 .talep-aciklama { margin: 6px 0 0; font-size: 13px; }
 .bos { color: var(--ikincil); text-align: center; padding: 24px 0; }
@@ -186,7 +188,7 @@ input, select, textarea {
 
 .talep-islem {
   display: grid;
-  grid-template-columns: 140px 1fr auto;
+  grid-template-columns: 130px 150px 1fr auto;
   gap: 8px;
   margin-top: 12px;
   padding-top: 10px;

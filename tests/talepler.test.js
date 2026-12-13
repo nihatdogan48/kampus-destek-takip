@@ -354,3 +354,50 @@ describe("Görev #12: Sıralama (eski, yeni, öncelik)", () => {
     }
   });
 });
+
+describe("Görev #14: Teknisyen atama ve öncelik bazlı SLA gecikme uyarısı", () => {
+  const temizlenecek = [];
+
+  afterEach(() => {
+    while (temizlenecek.length) {
+      fs.rmSync(temizlenecek.pop(), { recursive: true, force: true });
+    }
+  });
+
+  it("PATCH atananTeknisyen kaydeder; 24 saati aşan yüksek öncelikli açık talepte slaGecikmeli true olur", async () => {
+    const { dizin, dosya } = geciciVeriYolu();
+    temizlenecek.push(dizin);
+    const sunucu = sunucuOlustur({ veriDosyasi: dosya, ornekleriYukle: true });
+    await new Promise((r) => sunucu.listen(0, r));
+    const { port } = sunucu.address();
+    const taban = `http://127.0.0.1:${port}`;
+
+    try {
+      // Örnek #1 2026-12-09 tarihli yüksek öncelikli açık talep → >24 saat geçmiş
+      const r1 = await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ atananTeknisyen: "Ahmet Yılmaz" }),
+      });
+      assert.equal(r1.status, 200);
+      const t1 = await r1.json();
+      assert.equal(t1.atananTeknisyen, "Ahmet Yılmaz");
+      assert.equal(t1.slaGecikmeli, true);
+      assert.match(t1.gecmis.at(-1).aciklama, /Teknisyen: Ahmet Yılmaz/);
+
+      const ozet = await (await fetch(`${taban}/api/ozet`)).json();
+      assert.equal(ozet.slaGecikmeli, 1);
+
+      // Çözüldü olunca SLA uyarısı kalkar
+      const r2 = await fetch(`${taban}/api/talepler/1`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durum: "cozuldu" }),
+      });
+      const t1Cozuldu = await r2.json();
+      assert.equal(t1Cozuldu.slaGecikmeli, false);
+    } finally {
+      await new Promise((r) => sunucu.close(r));
+    }
+  });
+});

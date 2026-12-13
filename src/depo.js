@@ -3,6 +3,24 @@ import path from "node:path";
 
 export const GECERLI_ONCELIKLER = ["dusuk", "orta", "yuksek"];
 export const GECERLI_DURUMLAR = ["acik", "inceleniyor", "cozuldu"];
+const SLA_SAAT_MS = 24 * 60 * 60 * 1000;
+
+export function slaGecikmeliMi(kayit, simdiMs = Date.now()) {
+  if (!kayit || kayit.oncelik !== "yuksek" || kayit.durum === "cozuldu") return false;
+  const olusturma = Date.parse(kayit.olusturmaTarihi);
+  if (Number.isNaN(olusturma)) return false;
+  return simdiMs - olusturma > SLA_SAAT_MS;
+}
+
+function zenginlestir(kayit) {
+  return {
+    ...kayit,
+    atananTeknisyen: kayit.atananTeknisyen ?? "",
+    gecmis: Array.isArray(kayit.gecmis) ? kayit.gecmis : [],
+    ekler: Array.isArray(kayit.ekler) ? kayit.ekler : [],
+    slaGecikmeli: slaGecikmeliMi(kayit),
+  };
+}
 
 const ORNEK_TALEPLER = [
   {
@@ -80,13 +98,13 @@ export class TalepDeposu {
       }
     }
     if (sirala === "eski") {
-      return kayitlar.sort((a, b) => a.id - b.id);
+      return kayitlar.sort((a, b) => a.id - b.id).map(zenginlestir);
     }
     if (sirala === "oncelik") {
       const ag = { yuksek: 3, orta: 2, dusuk: 1 };
-      return kayitlar.sort((a, b) => (ag[b.oncelik] ?? 0) - (ag[a.oncelik] ?? 0) || b.id - a.id);
+      return kayitlar.sort((a, b) => (ag[b.oncelik] ?? 0) - (ag[a.oncelik] ?? 0) || b.id - a.id).map(zenginlestir);
     }
-    return kayitlar.sort((a, b) => b.id - a.id);
+    return kayitlar.sort((a, b) => b.id - a.id).map(zenginlestir);
   }
 
   ekle(girdi) {
@@ -120,16 +138,18 @@ export class TalepDeposu {
       oncelik,
       aciklama,
       durum: "acik",
+      atananTeknisyen: "",
       cozumNotu: "",
       olusturmaTarihi: simdi,
       guncellemeTarihi: simdi,
       gecmis: [
         { tarih: simdi, islem: "olusturuldu", aciklama: "Talep oluşturuldu (Açık)." },
       ],
+      ekler: [],
     };
     kayitlar.push(yeni);
     this.#yaz(kayitlar);
-    return yeni;
+    return zenginlestir(yeni);
   }
 
   getir(id) {
@@ -140,7 +160,7 @@ export class TalepDeposu {
       hata.status = 404;
       throw hata;
     }
-    return { ...hedef, gecmis: Array.isArray(hedef.gecmis) ? hedef.gecmis : [] };
+    return zenginlestir(hedef);
   }
 
   guncelle(id, girdi) {
@@ -177,6 +197,15 @@ export class TalepDeposu {
       hedef.cozumNotu = yeniNot;
     }
 
+    if (girdi?.atananTeknisyen !== undefined) {
+      const eskiTeknisyen = hedef.atananTeknisyen ?? "";
+      const yeniTeknisyen = String(girdi.atananTeknisyen).trim();
+      if (yeniTeknisyen !== eskiTeknisyen) {
+        parcalar.push(yeniTeknisyen ? `Teknisyen: ${yeniTeknisyen}` : "Teknisyen ataması kaldırıldı");
+      }
+      hedef.atananTeknisyen = yeniTeknisyen;
+    }
+
     const simdi = new Date().toISOString();
     hedef.guncellemeTarihi = simdi;
     if (!Array.isArray(hedef.gecmis)) hedef.gecmis = [];
@@ -184,7 +213,7 @@ export class TalepDeposu {
       hedef.gecmis.push({ tarih: simdi, islem: "guncellendi", aciklama: parcalar.join(" · ") });
     }
     this.#yaz(kayitlar);
-    return hedef;
+    return zenginlestir(hedef);
   }
 
   sil(id) {
@@ -203,14 +232,17 @@ export class TalepDeposu {
     const kayitlar = this.#oku();
     const durumlar = { acik: 0, inceleniyor: 0, cozuldu: 0 };
     const oncelikler = { yuksek: 0, orta: 0, dusuk: 0 };
+    let slaGecikmeli = 0;
     for (const k of kayitlar) {
       if (k.durum in durumlar) durumlar[k.durum] += 1;
       if (k.oncelik in oncelikler) oncelikler[k.oncelik] += 1;
+      if (slaGecikmeliMi(k)) slaGecikmeli += 1;
     }
     return {
       toplam: kayitlar.length,
       durumlar,
       oncelikler,
+      slaGecikmeli,
     };
   }
 }
