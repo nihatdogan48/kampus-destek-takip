@@ -13,7 +13,7 @@
 Görev planlaması ve ilerleme takibi GitHub Projects panosunda yürütülmektedir:
 - **Pano bağlantısı:** [Kampüs Destek Takip Panosu (GitHub Projects)](https://github.com/users/nihatdogan48/projects/1)
 - **Sütunlar:** `Yapılacak` · `Devam Ediyor` · `Tamamlandı`
-- **Tamamlanan Görevler (`Tamamlandı` — 8 görev):**
+- **Tamamlanan Görevler (`Tamamlandı` — 10 görev):**
   - [#1 — Yeni arıza talebi oluşturma ve listeleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/1) (PR [#6](https://github.com/nihatdogan48/kampus-destek-takip/pull/6))
   - [#2 — Talep durumu güncelleme, çözüm notu ve filtreleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/2) (PR [#7](https://github.com/nihatdogan48/kampus-destek-takip/pull/7))
   - [#3 — Özet istatistik kartları (Açık / İnceleniyor / Çözüldü)](https://github.com/nihatdogan48/kampus-destek-takip/issues/3) (PR [#8](https://github.com/nihatdogan48/kampus-destek-takip/pull/8))
@@ -22,9 +22,8 @@ Görev planlaması ve ilerleme takibi GitHub Projects panosunda yürütülmekted
   - [#11 — Talep ayrıntısı, işlem geçmişi (audit trail) ve silme](https://github.com/nihatdogan48/kampus-destek-takip/issues/11) (PR [#16](https://github.com/nihatdogan48/kampus-destek-takip/pull/16))
   - [#12 — Sıralama, özet kartlarından hızlı filtreleme ve koyu/açık tema](https://github.com/nihatdogan48/kampus-destek-takip/issues/12) (PR [#17](https://github.com/nihatdogan48/kampus-destek-takip/pull/17))
   - [#13 — Docker konteynerleştirme, sağlık kontrolü ve CI/şablon iyileştirmesi](https://github.com/nihatdogan48/kampus-destek-takip/issues/13) (PR [#18](https://github.com/nihatdogan48/kampus-destek-takip/pull/18))
-- **Sonraki Sprint İçin Planlananlar (`Yapılacak` — 2 görev):**
-  - [#14 — Teknisyen atama ve öncelik bazlı SLA gecikme uyarısı](https://github.com/nihatdogan48/kampus-destek-takip/issues/14)
-  - [#15 — Arıza taleplerine fotoğraf eki yükleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/15)
+  - [#14 — Teknisyen atama ve öncelik bazlı SLA gecikme uyarısı](https://github.com/nihatdogan48/kampus-destek-takip/issues/14) (PR [#19](https://github.com/nihatdogan48/kampus-destek-takip/pull/19))
+  - [#15 — Arıza taleplerine fotoğraf eki yükleme](https://github.com/nihatdogan48/kampus-destek-takip/issues/15) (PR [#20](https://github.com/nihatdogan48/kampus-destek-takip/pull/20))
 
 ## Projeyi Çalıştırma
 
@@ -113,4 +112,6 @@ npm test
 | `GET` | `/api/talepler/:id` | Tekil talep ayrıntısı ve işlem geçmişi |
 | `PATCH` | `/api/talepler/:id` | Durum ve çözüm notu güncelleme |
 | `DELETE` | `/api/talepler/:id` | Talep silme (`204`) |
+| `POST` | `/api/talepler/:id/ek` | PNG/JPG fotoğraf eki yükleme (en fazla 2 MB) |
+| `GET` | `/api/ekler/:dosya` | Yüklenen fotoğraf ekini görüntüleme |
 | `GET` | `/api/talepler/disa-aktar.csv` | Filtrelenmiş UTF-8 BOM'lu CSV indirme |
