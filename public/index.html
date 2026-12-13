@@ -8,29 +8,32 @@
 </head>
 <body>
   <header class="ust-bar">
-    <div class="kapsayici">
-      <h1>Kampüs Destek Takip</h1>
-      <p>Sınıf ve laboratuvar teknik arıza bildirim ve takip sistemi</p>
+    <div class="kapsayici ust-bar-ic">
+      <div>
+        <h1>Kampüs Destek Takip</h1>
+        <p>Sınıf ve laboratuvar teknik arıza bildirim ve takip sistemi</p>
+      </div>
+      <button id="tema-dugme" type="button" class="tema-btn" aria-label="Temayı değiştir">Koyu Tema</button>
     </div>
   </header>
 
   <section class="kapsayici ozet-izgara" aria-label="Özet istatistikler">
-    <div class="ozet-kart ozet-toplam">
+    <button type="button" class="ozet-kart ozet-toplam aktif" data-durum="">
       <span class="ozet-etiket">Toplam Talep</span>
       <strong id="ozet-toplam" class="ozet-sayi">0</strong>
-    </div>
-    <div class="ozet-kart ozet-acik">
+    </button>
+    <button type="button" class="ozet-kart ozet-acik" data-durum="acik">
       <span class="ozet-etiket">Açık</span>
       <strong id="ozet-acik" class="ozet-sayi">0</strong>
-    </div>
-    <div class="ozet-kart ozet-inceleniyor">
+    </button>
+    <button type="button" class="ozet-kart ozet-inceleniyor" data-durum="inceleniyor">
       <span class="ozet-etiket">İnceleniyor</span>
       <strong id="ozet-inceleniyor" class="ozet-sayi">0</strong>
-    </div>
-    <div class="ozet-kart ozet-cozuldu">
+    </button>
+    <button type="button" class="ozet-kart ozet-cozuldu" data-durum="cozuldu">
       <span class="ozet-etiket">Çözüldü</span>
       <strong id="ozet-cozuldu" class="ozet-sayi">0</strong>
-    </div>
+    </button>
   </section>
 
   <main class="kapsayici duzen">
@@ -91,6 +94,11 @@
           <option value="dusuk">Düşük</option>
         </select>
         <input id="filtre-bina" type="text" placeholder="Binaya göre süz..." aria-label="Bina filtresi" />
+        <select id="filtre-sirala" aria-label="Sıralama">
+          <option value="yeni">En yeni</option>
+          <option value="eski">En eski</option>
+          <option value="oncelik">Önceliğe göre</option>
+        </select>
         <button id="filtre-temizle" type="button" class="ikincil-btn">Temizle</button>
       </div>
       <div id="talep-listesi" class="talep-listesi"></div>

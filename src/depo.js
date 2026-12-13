@@ -62,7 +62,7 @@ export class TalepDeposu {
     fs.writeFileSync(this.dosyaYolu, JSON.stringify(kayitlar, null, 2), "utf8");
   }
 
-  listele({ durum, oncelik, bina, q } = {}) {
+  listele({ durum, oncelik, bina, q, sirala = "yeni" } = {}) {
     let kayitlar = this.#oku();
     if (durum) kayitlar = kayitlar.filter((k) => k.durum === durum);
     if (oncelik) kayitlar = kayitlar.filter((k) => k.oncelik === oncelik);
@@ -78,6 +78,13 @@ export class TalepDeposu {
             .some((alan) => String(alan ?? "").toLocaleLowerCase("tr-TR").includes(aranan)),
         );
       }
+    }
+    if (sirala === "eski") {
+      return kayitlar.sort((a, b) => a.id - b.id);
+    }
+    if (sirala === "oncelik") {
+      const ag = { yuksek: 3, orta: 2, dusuk: 1 };
+      return kayitlar.sort((a, b) => (ag[b.oncelik] ?? 0) - (ag[a.oncelik] ?? 0) || b.id - a.id);
     }
     return kayitlar.sort((a, b) => b.id - a.id);
   }
