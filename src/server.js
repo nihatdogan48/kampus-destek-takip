@@ -21,9 +21,20 @@ function jsonYanit(res, status, veri) {
   res.end(JSON.stringify(veri));
 }
 
+const EN_COK_GOVDE_BAYT = 3.5 * 1024 * 1024;
+
 async function govdeOku(req) {
   const parcalar = [];
-  for await (const parca of req) parcalar.push(parca);
+  let toplam = 0;
+  for await (const parca of req) {
+    toplam += parca.length;
+    if (toplam > EN_COK_GOVDE_BAYT) {
+      const hata = new Error("İstek boyutu sınırı aşıldı.");
+      hata.status = 413;
+      throw hata;
+    }
+    parcalar.push(parca);
+  }
   const metin = Buffer.concat(parcalar).toString("utf8").trim();
   if (!metin) return {};
   try {
@@ -82,6 +93,26 @@ export function sunucuOlustur({ veriDosyasi = VARSAYILAN_VERI, ornekleriYukle = 
         const govde = await govdeOku(req);
         const olusturulan = depo.ekle(govde);
         return jsonYanit(res, 201, olusturulan);
+      }
+
+      const ekYukleEslesme = pathname.match(/^\/api\/talepler\/(\d+)\/ek$/);
+      if (ekYukleEslesme && req.method === "POST") {
+        const id = Number(ekYukleEslesme[1]);
+        const govde = await govdeOku(req);
+        const ek = depo.ekEkle(id, govde);
+        return jsonYanit(res, 201, ek);
+      }
+
+      const ekOkuEslesme = pathname.match(/^\/api\/ekler\/([^/]+)$/);
+      if (ekOkuEslesme && req.method === "GET") {
+        const bilgi = depo.ekYolu(decodeURIComponent(ekOkuEslesme[1]));
+        if (!bilgi) return jsonYanit(res, 404, { hata: "Ek dosya bulunamadı." });
+        res.writeHead(200, {
+          "Content-Type": bilgi.icerikTipi,
+          "X-Content-Type-Options": "nosniff",
+        });
+        fs.createReadStream(bilgi.tamYol).pipe(res);
+        return;
       }
 
       const tekilEslesme = pathname.match(/^\/api\/talepler\/(\d+)$/);

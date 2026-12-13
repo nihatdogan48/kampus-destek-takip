@@ -3,6 +3,8 @@ import path from "node:path";
 
 export const GECERLI_ONCELIKLER = ["dusuk", "orta", "yuksek"];
 export const GECERLI_DURUMLAR = ["acik", "inceleniyor", "cozuldu"];
+export const IZINLI_EK_TIPLERI = { "image/png": ".png", "image/jpeg": ".jpg" };
+export const EN_COK_EK_BOYUT = 2 * 1024 * 1024;
 const SLA_SAAT_MS = 24 * 60 * 60 * 1000;
 
 export function slaGecikmeliMi(kayit, simdiMs = Date.now()) {
@@ -214,6 +216,74 @@ export class TalepDeposu {
     }
     this.#yaz(kayitlar);
     return zenginlestir(hedef);
+  }
+
+  #ekDizini() {
+    const dizin = path.join(path.dirname(this.dosyaYolu), "ekler");
+    fs.mkdirSync(dizin, { recursive: true });
+    return dizin;
+  }
+
+  ekEkle(id, girdi) {
+    const kayitlar = this.#oku();
+    const hedef = kayitlar.find((k) => k.id === id);
+    if (!hedef) {
+      const hata = new Error(`${id} numaralı talep bulunamadı.`);
+      hata.status = 404;
+      throw hata;
+    }
+
+    const icerikTipi = String(girdi?.icerikTipi ?? "").trim().toLowerCase();
+    const uzanti = IZINLI_EK_TIPLERI[icerikTipi];
+    if (!uzanti) {
+      const hata = new Error("Yalnızca PNG veya JPG fotoğraf yüklenebilir.");
+      hata.status = 400;
+      throw hata;
+    }
+
+    const ham = String(girdi?.veriBase64 ?? "").replace(/^data:image\/[a-z+]+;base64,/i, "").trim();
+    if (!ham) {
+      const hata = new Error("Fotoğraf verisi boş olamaz.");
+      hata.status = 400;
+      throw hata;
+    }
+    const tampon = Buffer.from(ham, "base64");
+    if (tampon.length === 0 || tampon.length > EN_COK_EK_BOYUT) {
+      const hata = new Error("Fotoğraf boyutu en fazla 2 MB olmalıdır.");
+      hata.status = 400;
+      throw hata;
+    }
+
+    const temizAd = path.basename(String(girdi?.dosyaAdi ?? `foto${uzanti}`)).replace(/[^\w.\-ğüşöçıİĞÜŞÖÇ ]/g, "_");
+    const kayitAdi = `talep-${id}-${Date.now()}-${Math.floor(Math.random() * 10000)}${uzanti}`;
+    fs.writeFileSync(path.join(this.#ekDizini(), kayitAdi), tampon);
+
+    const simdi = new Date().toISOString();
+    const ek = {
+      id: kayitAdi,
+      dosyaAdi: temizAd || `foto${uzanti}`,
+      icerikTipi,
+      boyut: tampon.length,
+      url: `/api/ekler/${kayitAdi}`,
+      yuklemeTarihi: simdi,
+    };
+    if (!Array.isArray(hedef.ekler)) hedef.ekler = [];
+    hedef.ekler.push(ek);
+    if (!Array.isArray(hedef.gecmis)) hedef.gecmis = [];
+    hedef.gecmis.push({ tarih: simdi, islem: "ek_yuklendi", aciklama: `Fotoğraf eklendi: ${ek.dosyaAdi}` });
+    hedef.guncellemeTarihi = simdi;
+    this.#yaz(kayitlar);
+    return ek;
+  }
+
+  ekYolu(kayitAdi) {
+    if (!kayitAdi || path.basename(kayitAdi) !== kayitAdi) return null;
+    const tamYol = path.join(this.#ekDizini(), kayitAdi);
+    if (!fs.existsSync(tamYol) || !fs.statSync(tamYol).isFile()) return null;
+    const ext = path.extname(kayitAdi).toLowerCase();
+    const icerikTipi = ext === ".png" ? "image/png" : ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : null;
+    if (!icerikTipi) return null;
+    return { tamYol, icerikTipi };
   }
 
   sil(id) {

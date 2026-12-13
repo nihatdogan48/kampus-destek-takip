@@ -125,23 +125,7 @@ listeEl.addEventListener("click", async (e) => {
   }
 
   if (e.target.closest(".detay-btn")) {
-    const yanit = await fetch(`/api/talepler/${id}`);
-    if (!yanit.ok) return;
-    const t = await yanit.json();
-    detayBaslik.textContent = `#${t.id} · ${t.baslik}`;
-    const gecmisHtml = (t.gecmis ?? [])
-      .map(
-        (g) => `<li class="gecmis-oge"><span class="gecmis-tarih">${tarihBicimle(g.tarih)}</span>${guvenli(g.aciklama)}</li>`,
-      )
-      .join("");
-    detayIcerik.innerHTML = `
-      <p class="talep-meta">${guvenli(t.bina)} · ${guvenli(t.oda)} · ${ONCELIK_ETIKET[t.oncelik] ?? guvenli(t.oncelik)} · ${DURUM_ETIKET[t.durum] ?? guvenli(t.durum)}</p>
-      ${t.aciklama ? `<p>${guvenli(t.aciklama)}</p>` : ""}
-      ${t.cozumNotu ? `<p class="cozum-notu"><strong>Çözüm notu:</strong> ${guvenli(t.cozumNotu)}</p>` : ""}
-      <h3>İşlem Geçmişi</h3>
-      <ul class="gecmis-listesi">${gecmisHtml || '<li class="gecmis-oge">Henüz işlem kaydı yok.</li>'}</ul>
-    `;
-    detayModal.showModal();
+    await detayAc(id);
     return;
   }
 
@@ -153,6 +137,68 @@ listeEl.addEventListener("click", async (e) => {
     }
   }
 });
+
+async function detayAc(id) {
+  const yanit = await fetch(`/api/talepler/${id}`);
+  if (!yanit.ok) return;
+  const t = await yanit.json();
+  detayBaslik.textContent = `#${t.id} · ${t.baslik}`;
+  const gecmisHtml = (t.gecmis ?? [])
+    .map(
+      (g) => `<li class="gecmis-oge"><span class="gecmis-tarih">${tarihBicimle(g.tarih)}</span>${guvenli(g.aciklama)}</li>`,
+    )
+    .join("");
+  const eklerHtml = (t.ekler ?? [])
+    .map(
+      (ek) => `<a class="ek-kart" href="${guvenli(ek.url)}" target="_blank" rel="noopener">
+        <img src="${guvenli(ek.url)}" alt="${guvenli(ek.dosyaAdi)}" />
+        <span>${guvenli(ek.dosyaAdi)}</span>
+      </a>`,
+    )
+    .join("");
+  detayIcerik.innerHTML = `
+    <p class="talep-meta">${guvenli(t.bina)} · ${guvenli(t.oda)} · ${ONCELIK_ETIKET[t.oncelik] ?? guvenli(t.oncelik)} · ${DURUM_ETIKET[t.durum] ?? guvenli(t.durum)}${t.atananTeknisyen ? ` · Teknisyen: ${guvenli(t.atananTeknisyen)}` : ""}</p>
+    ${t.aciklama ? `<p>${guvenli(t.aciklama)}</p>` : ""}
+    ${t.cozumNotu ? `<p class="cozum-notu"><strong>Çözüm notu:</strong> ${guvenli(t.cozumNotu)}</p>` : ""}
+    <h3>Fotoğraf Ekleri</h3>
+    <div class="ek-izgara">${eklerHtml || '<span class="talep-meta">Henüz fotoğraf eklenmedi.</span>'}</div>
+    <div class="ek-yukle-form">
+      <input id="ek-dosya" type="file" accept="image/png,image/jpeg" />
+      <button id="ek-yukle-btn" type="button" class="ikincil-btn">Fotoğraf Yükle</button>
+      <span id="ek-mesaj" class="mesaj"></span>
+    </div>
+    <h3>İşlem Geçmişi</h3>
+    <ul class="gecmis-listesi">${gecmisHtml || '<li class="gecmis-oge">Henüz işlem kaydı yok.</li>'}</ul>
+  `;
+  const ekBtn = document.getElementById("ek-yukle-btn");
+  const ekInput = document.getElementById("ek-dosya");
+  const ekMesaj = document.getElementById("ek-mesaj");
+  ekBtn.addEventListener("click", () => {
+    const dosya = ekInput.files?.[0];
+    if (!dosya) {
+      ekMesaj.textContent = "Lütfen bir PNG veya JPG seçin.";
+      ekMesaj.className = "mesaj hata";
+      return;
+    }
+    const okuyucu = new FileReader();
+    okuyucu.onload = async () => {
+      const r = await fetch(`/api/talepler/${id}/ek`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dosyaAdi: dosya.name, icerikTipi: dosya.type, veriBase64: okuyucu.result }),
+      });
+      if (!r.ok) {
+        const hata = await r.json().catch(() => ({}));
+        ekMesaj.textContent = hata.hata ?? "Fotoğraf yüklenemedi.";
+        ekMesaj.className = "mesaj hata";
+        return;
+      }
+      await detayAc(id);
+    };
+    okuyucu.readAsDataURL(dosya);
+  });
+  if (!detayModal.open) detayModal.showModal();
+}
 
 detayKapat.addEventListener("click", () => detayModal.close());
 
